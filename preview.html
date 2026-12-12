@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha Obra · prévia visual</title>
+<style>
+  :root{
+    --primaria:#0E7C86;      /* teal: ações, destaque */
+    --escuro:#06282A;        /* texto e menu */
+    --fundo:#EEF3F4;         /* fundo da tela */
+    --ciano:#1EE6F0;         /* realce no fundo escuro */
+    --coral:#E8845B;         /* chamada de atenção */
+    --branco:#FFFFFF;
+    --texto-2:#3D5557;       /* texto secundário, ainda com contraste alto */
+    --linha:#D3DEE0;
+    /* status, derivados da paleta */
+    --ok:#127A52;      --ok-fundo:#DDF3EA;
+    --atencao:#8A5300; --atencao-fundo:#FCEBD3; --atencao-forte:#E8845B;
+    --critico:#B3261E; --critico-fundo:#FBE1DE;
+    --raio:18px;
+    --sombra:0 1px 2px rgba(6,40,42,.06),0 4px 14px rgba(6,40,42,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:17px}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--escuro);line-height:1.4;-webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer;border:0}
+  .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+  /* ---------- estrutura ---------- */
+  .app{min-height:100vh}
+  .lateral{display:none}
+  .conteudo{padding:0 16px 112px}
+  .topo{background:var(--escuro);color:#fff;margin:0 -16px;padding:18px 16px 22px;border-radius:0 0 26px 26px}
+  .topo .linha1{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .saudacao{font-size:.95rem;color:#B9D3D5}
+  .titulo-tela{font-size:1.6rem;font-weight:800;margin-top:2px}
+  .data-hoje{font-size:.95rem;color:var(--ciano);font-weight:700;margin-top:4px}
+  .avatar{width:48px;height:48px;border-radius:50%;background:var(--primaria);display:grid;place-items:center;font-weight:800;font-size:1.05rem;flex:none}
+
+  .seletor-obra{display:flex;gap:8px;margin-top:16px;background:rgba(255,255,255,.08);padding:5px;border-radius:14px}
+  .seletor-obra button{flex:1;min-height:48px;border-radius:10px;background:transparent;color:#CFE3E4;font-weight:700;font-size:.98rem;padding:6px 8px;line-height:1.15}
+  .seletor-obra button small{display:block;font-weight:500;font-size:.78rem;opacity:.85}
+  .seletor-obra button.ativo{background:var(--branco);color:var(--escuro)}
+
+  /* barra inferior (celular) */
+  .barra{position:fixed;left:0;right:0;bottom:0;background:var(--branco);border-top:1px solid var(--linha);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
+  .barra button,.lateral nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;min-width:64px;padding:6px 8px;border-radius:14px;background:none;color:var(--texto-2);font-size:.8rem;font-weight:700}
+  .barra button svg{width:26px;height:26px}
+  .barra button.ativo{color:var(--primaria);background:#DCEEEF}
+
+  /* ---------- tela larga ---------- */
+  @media (min-width:900px){
+    .app{display:grid;grid-template-columns:260px 1fr}
+    .barra{display:none}
+    .lateral{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;background:var(--escuro);color:#fff;padding:26px 16px}
+    .marca{font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:10px;padding:0 8px 26px}
+    .marca i{width:34px;height:34px;border-radius:10px;background:var(--ciano);display:grid;place-items:center;color:var(--escuro);font-style:normal}
+    .lateral nav{display:flex;flex-direction:column;gap:6px}
+    .lateral nav button{flex-direction:row;justify-content:flex-start;gap:14px;font-size:1.02rem;color:#CFE3E4;padding:0 14px;min-height:52px}
+    .lateral nav button svg{width:24px;height:24px}
+    .lateral nav button.ativo{background:var(--primaria);color:#fff}
+    .lateral nav button.embreve{opacity:.55;cursor:default}
+    .lateral nav button.embreve span.tag{margin-left:auto;font-size:.72rem;background:rgba(255,255,255,.12);padding:2px 8px;border-radius:99px;white-space:nowrap}
+    .lateral .rodape{margin-top:auto;font-size:.85rem;color:#9DBDBF;padding:0 8px}
+    .conteudo{padding:0 40px 48px;max-width:1180px}
+    .topo{margin:0 -40px;padding:28px 40px 30px;border-radius:0 0 30px 30px}
+    .seletor-obra{max-width:520px}
+    .grade-2{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+  }
+
+  /* ---------- blocos ---------- */
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:-2px;padding-top:18px}
+  @media (min-width:900px){.kpis{grid-template-columns:repeat(3,1fr);gap:18px;padding-top:26px}}
+  .kpi{background:var(--branco);border-radius:var(--raio);padding:16px 16px 18px;box-shadow:var(--sombra)}
+  .kpi.destaque{background:var(--primaria);color:#fff;grid-column:1/-1}
+  @media (min-width:900px){.kpi.destaque{grid-column:auto}}
+  .kpi .rotulo{font-size:.88rem;font-weight:700;color:var(--texto-2);text-transform:uppercase;letter-spacing:.04em}
+  .kpi.destaque .rotulo{color:#CDEDEF}
+  .kpi{min-width:0}
+  .kpi .valor{font-size:clamp(1.55rem,7.2vw,2.3rem);font-weight:800;line-height:1.05;margin-top:6px;white-space:nowrap}
+  .kpi.destaque .valor{font-size:2.6rem}
+  .kpi .valor small{font-size:1.1rem;font-weight:700;color:var(--texto-2)}
+  .kpi.destaque .valor small{color:#CDEDEF}
+  .kpi .extra{font-size:.92rem;margin-top:6px;color:var(--texto-2)}
+  .kpi.destaque .extra{color:#E3F5F6}
+
+  .secao{margin-top:28px}
+  .secao-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+  .secao h2{font-size:1.25rem;font-weight:800}
+  .secao .ver{font-weight:700;color:var(--primaria);background:none;min-height:44px;padding:0 4px}
+
+  .cartao{background:var(--branco);border-radius:var(--raio);box-shadow:var(--sombra)}
+  .lista{display:flex;flex-direction:column;gap:10px}
+
+  .alerta{display:flex;gap:12px;align-items:center;background:var(--atencao-fundo);border-left:6px solid var(--atencao-forte);border-radius:14px;padding:14px 16px;margin-top:18px;font-weight:600;color:#5C3800}
+  .alerta strong{font-size:1.15rem}
+  .alerta.critico{background:var(--critico-fundo);border-color:var(--critico);color:#6E1610}
+
+  /* pessoa (presença) */
+  .pessoa{display:flex;align-items:center;gap:12px;padding:14px}
+  .pessoa .ini{width:46px;height:46px;border-radius:50%;background:#DCEEEF;color:var(--primaria);display:grid;place-items:center;font-weight:800;flex:none}
+  .pessoa .info{flex:1;min-width:0}
+  .pessoa .nome{font-weight:800;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pessoa .sub{font-size:.9rem;color:var(--texto-2)}
+  .pessoa .acum{font-weight:800;font-size:1.1rem;text-align:right;white-space:nowrap}
+  .pessoa .acum small{display:block;font-size:.78rem;color:var(--texto-2);font-weight:600}
+  .marcar{display:flex;gap:8px;padding:0 14px 14px}
+  .marcar button{flex:1;min-height:50px;border-radius:12px;font-weight:800;font-size:1rem;background:var(--fundo);color:var(--escuro);border:2px solid transparent}
+  .marcar button.veio.sel{background:var(--ok);color:#fff}
+  .marcar button.faltou.sel{background:var(--critico);color:#fff}
+  .pendente{border:2px solid var(--atencao-forte)}
+
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:800;padding:5px 11px;border-radius:99px;white-space:nowrap}
+  .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+  .ok{background:var(--ok-fundo);color:var(--ok)}
+  .atencao{background:var(--atencao-fundo);color:var(--atencao)}
+  .critico{background:var(--critico-fundo);color:var(--critico)}
+
+  /* frentes */
+  .frente{padding:16px}
+  .frente .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .frente .nome{font-weight:800;font-size:1.05rem}
+  .frente .sub{font-size:.9rem;color:var(--texto-2)}
+  .frente .grande{font-size:1.7rem;font-weight:800;margin-top:8px}
+  .frente .grande small{font-size:1rem;color:var(--texto-2);font-weight:700}
+  .trilho{height:12px;background:var(--fundo);border-radius:99px;margin-top:10px;overflow:hidden}
+  .trilho i{display:block;height:100%;border-radius:99px;background:var(--primaria)}
+
+  /* fechamento */
+  .pag{padding:16px}
+  .pag .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .pag .nome{font-weight:800;font-size:1.08rem}
+  .pag .sub{font-size:.9rem;color:var(--texto-2)}
+  .pag .total{font-size:1.9rem;font-weight:800;margin-top:10px}
+  .pag .conta{font-size:.95rem;color:var(--texto-2);font-weight:600}
+  .dias{display:flex;gap:6px;margin-top:10px}
+  .dias span{flex:1;text-align:center;font-size:.78rem;font-weight:800;padding:7px 0;border-radius:8px;background:var(--fundo);color:var(--texto-2)}
+  .dias span.v{background:var(--ok-fundo);color:var(--ok)}
+  .dias span.f{background:var(--critico-fundo);color:var(--critico)}
+  .acoes{display:flex;gap:10px;margin-top:14px}
+  .btn{min-height:50px;border-radius:12px;padding:0 18px;font-weight:800;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn.prim{background:var(--primaria);color:#fff}
+  .btn.sec{background:var(--fundo);color:var(--escuro);border:2px solid var(--linha)}
+  .btn.cheio{width:100%}
+  .btn svg{width:22px;height:22px}
+
+  /* concreto */
+  .foto-btn{width:100%;min-height:84px;border-radius:var(--raio);background:var(--escuro);color:#fff;display:flex;align-items:center;gap:16px;padding:16px 20px;text-align:left;box-shadow:var(--sombra)}
+  .foto-btn .ico{width:52px;height:52px;border-radius:14px;background:var(--ciano);color:var(--escuro);display:grid;place-items:center;flex:none}
+  .foto-btn b{display:block;font-size:1.2rem}
+  .foto-btn span{color:#B9D3D5;font-size:.92rem}
+  .nota{padding:16px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+  .nota .dia{grid-row:span 2;text-align:center;background:var(--fundo);border-radius:14px;padding:8px 12px;min-width:66px}
+  .nota .dia b{display:block;font-size:1.6rem;line-height:1}
+  .nota .dia span{font-size:.8rem;font-weight:800;color:var(--texto-2);text-transform:uppercase}
+  .nota .vol{font-size:1.7rem;font-weight:800;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .nota .vol small{font-size:1rem;color:var(--texto-2)}
+  .nota .meta{font-size:.9rem;color:var(--texto-2)}
+  .fck{font-size:.95rem;font-weight:800;background:#DCEEEF;color:var(--primaria);padding:4px 10px;border-radius:8px}
+
+  .conferencia{padding:18px}
+  .conferencia .linha{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--linha);font-weight:600}
+  .conferencia .linha:last-of-type{border:0}
+  .conferencia .linha b{font-size:1.25rem}
+  .dif{margin-top:12px;padding:14px;border-radius:14px;background:var(--critico-fundo);color:var(--critico);font-weight:800;font-size:1.05rem}
+
+  /* vazio */
+  .vazio{text-align:center;padding:44px 24px 36px;margin-top:22px}
+  .vazio .ico{width:96px;height:96px;border-radius:28px;background:#DCEEEF;color:var(--primaria);display:grid;place-items:center;margin:0 auto 18px}
+  .vazio .ico svg{width:52px;height:52px}
+  .vazio h3{font-size:1.35rem;font-weight:800}
+  .vazio p{color:var(--texto-2);margin:8px auto 22px;max-width:380px}
+
+  /* folha de leitura da nota */
+  .fundo-modal{position:fixed;inset:0;background:rgba(6,40,42,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+  .fundo-modal.aberto{display:flex}
+  .folha{background:var(--branco);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 20px 26px;max-height:90vh;overflow:auto}
+  @media (min-width:900px){.fundo-modal{align-items:center}.folha{border-radius:24px}}
+  .folha h3{font-size:1.3rem;font-weight:800}
+  .lendo{display:flex;align-items:center;gap:14px;padding:22px 0;font-weight:700}
+  .giro{width:34px;height:34px;border-radius:50%;border:4px solid #DCEEEF;border-top-color:var(--primaria);animation:g 1s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+  .campo{margin-top:14px}
+  .campo label{display:block;font-size:.88rem;font-weight:800;color:var(--texto-2);margin-bottom:6px}
+  .campo div{min-height:52px;border:2px solid var(--linha);border-radius:12px;padding:12px 14px;font-size:1.15rem;font-weight:800;display:flex;align-items:center;justify-content:space-between}
+  .campo div em{font-style:normal;font-size:.78rem;color:var(--ok);background:var(--ok-fundo);padding:3px 8px;border-radius:99px}
+
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--escuro);color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;opacity:0;transition:.25s;z-index:30;max-width:90vw}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+  @media (min-width:900px){.toast{bottom:32px}}
+  .tela{display:none}.tela.ativa{display:block}
+  .aviso-prev{font-size:.8rem;color:var(--texto-2);text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- MENU LATERAL (tela larga) -->
+  <aside class="lateral">
+    <div class="marca"><i>MO</i> Minha Obra</div>
+    <nav id="nav-lateral"></nav>
+    <div class="rodape">Engenheiro responsável<br>Prévia visual — nada aqui é salvo</div>
+  </aside>
+
+  <main class="conteudo">
+    <header class="topo">
+      <div class="linha1">
+        <div>
+          <div class="saudacao" id="saudacao">Bom dia, engenheiro</div>
+          <div class="titulo-tela" id="titulo">Hoje</div>
+          <div class="data-hoje">Sexta, 11 de dezembro · dia de pagamento</div>
+        </div>
+        <div class="avatar">EN</div>
+      </div>
+      <div class="seletor-obra" id="seletor"></div>
+    </header>
+
+    <!-- ============ TELA 1: HOJE ============ -->
+    <section class="tela" id="tela-hoje">
+      <div class="kpis">
+        <div class="kpi destaque">
+          <div class="rotulo">A pagar nesta sexta</div>
+          <div class="valor num" id="k-pagar"></div>
+          <div class="extra" id="k-pagar-extra"></div>
+        </div>
+        <div class="kpi">
+          <div class="rotulo">Vieram hoje</div>
+          <div class="valor num" id="k-vieram"></div>
+          <div class="extra" id="k-vieram-extra"></div>
+        </div>
+        <div class="kpi">
+          <div class="rotulo">Equipe</div>
+          <div class="valor num" id="k-equipe"></div>
+          <div class="extra" id="k-equipe-extra"></div>
+        </div>
+      </div>
+
+      <div id="alerta-pend"></div>
+
+      <div class="grade-2">
+        <div class="secao">
+          <div class="secao-cab"><h2>Presença de hoje</h2><button class="ver">+ Colaborador</button></div>
+          <div class="lista" id="lista-presenca"></div>
+        </div>
+        <div class="secao">
+          <div class="secao-cab"><h2>Frentes de serviço</h2><button class="ver">Ver todas</button></div>
+          <div class="lista" id="lista-frentes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TELA 2: FECHAMENTO ============ -->
+    <section class="tela" id="tela-fechamento">
+      <div class="kpis">
+        <div class="kpi destaque">
+          <div class="rotulo">Total da semana · 07 a 12/12</div>
+          <div class="valor num" id="f-total"></div>
+          <div class="extra" id="f-total-extra"></div>
+        </div>
+        <div class="kpi">
+          <div class="rotulo">Já pago</div>
+          <div class="valor num" id="f-pago"></div>
+          <div class="extra" id="f-pago-extra"></div>
+        </div>
+        <div class="kpi">
+          <div class="rotulo">Falta pagar</div>
+          <div class="valor num" id="f-falta"></div>
+          <div class="extra" id="f-falta-extra"></div>
+        </div>
+      </div>
+      <div class="secao">
+        <div class="secao-cab"><h2>Diaristas</h2><button class="ver" onclick="copiarResumo()">Copiar resumo</button></div>
+        <div class="lista" id="lista-pag"></div>
+      </div>
+    </section>
+
+    <!-- ============ TELA 3: CONCRETO ============ -->
+    <section class="tela" id="tela-concreto">
+      <div class="secao" style="margin-top:20px">
+        <button class="foto-btn" onclick="abrirLeitura()">
+          <span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+          <span><b>Fotografar nota de concreto</b><span>O app lê data, volume e fck sozinho</span></span>
+        </button>
+      </div>
+      <div class="kpis">
+        <div class="kpi destaque">
+          <div class="rotulo">Concretado em dezembro</div>
+          <div class="valor num" id="c-mes"></div>
+          <div class="extra" id="c-mes-extra"></div>
+        </div>
+        <div class="kpi">
+          <div class="rotulo">Notas no mês</div>
+          <div class="valor num" id="c-notas"></div>
+          <div class="extra">registradas por foto</div>
+        </div>
+        <div class="kpi">
+          <div class="rotulo">Última concretagem</div>
+          <div class="valor num" id="c-ultima"></div>
+          <div class="extra" id="c-ultima-extra"></div>
+        </div>
+      </div>
+      <div class="grade-2">
+        <div class="secao">
+          <div class="secao-cab"><h2>Notas registradas</h2><button class="ver">Filtrar</button></div>
+          <div class="lista" id="lista-notas"></div>
+        </div>
+        <div class="secao">
+          <div class="secao-cab"><h2>Conferir cobrança</h2></div>
+          <div class="cartao conferencia" id="conferencia"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TELA 4: MATERIAIS (estado vazio) ============ -->
+    <section class="tela" id="tela-materiais">
+      <div class="cartao vazio">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div>
+        <h3>Nenhum material cadastrado ainda</h3>
+        <p id="vazio-texto">Cadastre o cimento, a areia e o que mais estiver no canteiro. O app avisa quando algo estiver acabando.</p>
+        <button class="btn prim" onclick="toast('Na versão real, aqui abre o cadastro do material')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Cadastrar o primeiro material
+        </button>
+      </div>
+    </section>
+
+    <p class="aviso-prev">Prévia visual com dados de exemplo · nada aqui é salvo</p>
+  </main>
+
+  <nav class="barra" id="nav-barra"></nav>
+</div>
+
+<!-- folha de leitura da nota -->
+<div class="fundo-modal" id="modal" onclick="if(event.target===this)fecharLeitura()">
+  <div class="folha" id="folha"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ICONES={
+  hoje:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+  fechamento:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>',
+  concreto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h13l3-7H8z"/><circle cx="7" cy="19" r="1.6"/><circle cx="16" cy="19" r="1.6"/><path d="M8 10l2-5h6"/></svg>',
+  materiais:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/></svg>',
+  pessoas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>',
+  frentes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11"/><circle cx="5" cy="18" r="1.2"/></svg>'
+};
+const MENU=[
+  {id:'hoje',rot:'Hoje'},
+  {id:'fechamento',rot:'Fechamento'},
+  {id:'concreto',rot:'Concreto'},
+  {id:'materiais',rot:'Materiais'}
+];
+const EM_BREVE=[{id:'pessoas',rot:'Colaboradores'},{id:'frentes',rot:'Frentes'}];
+
+/* ---------- dados de exemplo ---------- */
+const FUNCOES={Ajudante:100,'Meio-oficial':130,Oficial:170,Armador:170,Carpinteiro:170,Encarregado:230};
+const DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb'];
+const OBRAS={
+  gold:{nome:'Gold Properties',cidade:'Viana',clt:3,
+    equipe:[
+      {n:'Antônio Ferreira',f:'Oficial',s:'vvvv?-',pago:false},
+      {n:'Carlos Henrique Souza',f:'Armador',s:'vvvvv-',pago:false},
+      {n:'Edvaldo Nascimento',f:'Ajudante',s:'vfvv?-',pago:false},
+      {n:'Gilberto Rocha',f:'Carpinteiro',s:'vvvvv-',pago:true},
+      {n:'José Ricardo Lima',f:'Ajudante',s:'vvfvv-',pago:false},
+      {n:'Luiz Fernando Alves',f:'Meio-oficial',s:'vvvv?-',pago:false},
+      {n:'Marcos Vinícius Pereira',f:'Ajudante',s:'vvvvv-',pago:true},
+      {n:'Paulo Sérgio Santos',f:'Oficial',s:'ffvvv-',pago:false},
+      {n:'Wellington Costa',f:'Ajudante',s:'vvvvv-',pago:false}
+    ],
+    frentes:[
+      {n:'Pilares – Galpão 2',sub:'Estrutura · concretagem',feito:18,total:32,un:'pilares',st:'atencao',stt:'2 dias atrasado'},
+      {n:'Vigas baldrame – Galpão 3',sub:'Fundação',feito:24,total:24,un:'vigas',st:'ok',stt:'Concluída'},
+      {n:'Alvenaria – Lojas bloco A',sub:'Vedação',feito:6,total:14,un:'lojas',st:'ok',stt:'No prazo'},
+      {n:'Piso industrial – Galpão 1',sub:'Pavimentação',feito:2,total:9,un:'faixas',st:'critico',stt:'Parado: falta concreto'}
+    ],
+    notas:[
+      {d:'10',m:'dez',vol:8.0,fck:30,nf:'004518',conc:'Concreteira Capixaba',onde:'Pilares P11 a P18 · Galpão 2'},
+      {d:'08',m:'dez',vol:10.5,fck:30,nf:'004471',conc:'Concreteira Capixaba',onde:'Pilares P1 a P10 · Galpão 2'},
+      {d:'04',m:'dez',vol:12.0,fck:25,nf:'004390',conc:'Concreteira Capixaba',onde:'Baldrame Galpão 3'},
+      {d:'02',m:'dez',vol:7.5,fck:25,nf:'004352',conc:'Concreteira Capixaba',onde:'Baldrame Galpão 3'}
+    ],
+    cobranca:{conc:'Concreteira Capixaba',cobrado:41.0}
+  },
+  blend:{nome:'Blend Residence',cidade:'Cariacica',clt:5,
+    equipe:[
+      {n:'Adriano Matos',f:'Encarregado',s:'vvvvv-',pago:false},
+      {n:'Bruno Oliveira',f:'Oficial',s:'vvvvv-',pago:false},
+      {n:'Cleiton Barbosa',f:'Ajudante',s:'vvvv?-',pago:false},
+      {n:'Diego Martins',f:'Armador',s:'vvfvv-',pago:false},
+      {n:'Fábio Gomes',f:'Ajudante',s:'vvvvv-',pago:false},
+      {n:'Renato Silva',f:'Carpinteiro',s:'vvvv?-',pago:false}
+    ],
+    frentes:[
+      {n:'Laje – 7º pavimento',sub:'Estrutura',feito:62,total:100,un:'%',st:'ok',stt:'No prazo'},
+      {n:'Pilares – 8º pavimento',sub:'Estrutura',feito:4,total:22,un:'pilares',st:'ok',stt:'Começou ontem'},
+      {n:'Alvenaria – 3º ao 5º',sub:'Vedação',feito:1,total:3,un:'pavimentos',st:'atencao',stt:'Falta bloco'}
+    ],
+    notas:[
+      {d:'09',m:'dez',vol:18.0,fck:35,nf:'118204',conc:'MixForte Concreto',onde:'Laje 7º pavimento – 1ª etapa'},
+      {d:'03',m:'dez',vol:6.5,fck:35,nf:'118090',conc:'MixForte Concreto',onde:'Pilares 7º pavimento'}
+    ],
+    cobranca:{conc:'MixForte Concreto',cobrado:24.5}
+  }
+};
+let obraAtual='gold', telaAtual='hoje';
+
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:0});
+const m3=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const ini=n=>n.split(' ').filter((p,i,a)=>i===0||i===a.length-1).map(p=>p[0]).join('');
+const diasTrab=p=>[...p.s].filter(c=>c==='v').length;
+const totalP=p=>diasTrab(p)*FUNCOES[p.f];
+
+/* ---------- navegação ---------- */
+function montarNav(){
+  const btn=(m,extra='')=>`<button class="${m.id===telaAtual?'ativo':''} ${extra}" onclick="${extra?'':`ir('${m.id}')`}" aria-label="${m.rot}">${ICONES[m.id]}<span>${m.rot}</span>${extra?'<span class="tag">em breve</span>':''}</button>`;
+  document.getElementById('nav-barra').innerHTML=MENU.map(m=>btn(m)).join('');
+  document.getElementById('nav-lateral').innerHTML=MENU.map(m=>btn(m)).join('')+EM_BREVE.map(m=>btn(m,'embreve')).join('');
+}
+function montarSeletor(){
+  document.getElementById('seletor').innerHTML=Object.entries(OBRAS).map(([k,o])=>
+    `<button class="${k===obraAtual?'ativo':''}" onclick="trocarObra('${k}')">${o.nome}<small>${o.cidade}</small></button>`).join('');
+}
+function ir(t){telaAtual=t;location.hash=t;render();window.scrollTo(0,0)}
+function trocarObra(k){obraAtual=k;render()}
+
+/* ---------- telas ---------- */
+function renderHoje(o){
+  const hoje=o.equipe.map(p=>p.s[4]);
+  const vieram=hoje.filter(c=>c==='v').length, pend=hoje.filter(c=>c==='?').length;
+  const total=o.equipe.reduce((s,p)=>s+totalP(p),0);
+  document.getElementById('k-pagar').textContent=brl(total);
+  document.getElementById('k-pagar-extra').textContent=`${o.equipe.length} diaristas · conta pronta`;
+  document.getElementById('k-vieram').innerHTML=`${vieram}<small> de ${o.equipe.length}</small>`;
+  document.getElementById('k-vieram-extra').textContent=pend?`${pend} sem marcar`:'todos marcados';
+  document.getElementById('k-equipe').textContent=o.equipe.length+o.clt;
+  document.getElementById('k-equipe-extra').textContent=`${o.equipe.length} diaristas · ${o.clt} CLT`;
+  document.getElementById('alerta-pend').innerHTML=pend?`<div class="alerta"><strong class="num">${pend}</strong> pessoa${pend>1?'s':''} ainda sem presença marcada hoje</div>`:'';
+  const ord=[...o.equipe].sort((a,b)=>(b.s[4]==='?')-(a.s[4]==='?'));
+  document.getElementById('lista-presenca').innerHTML=ord.map(p=>{
+    const i=o.equipe.indexOf(p), c=p.s[4];
+    return `<div class="cartao ${c==='?'?'pendente':''}">
+      <div class="pessoa"><div class="ini">${ini(p.n)}</div>
+        <div class="info"><div class="nome">${p.n}</div><div class="sub">${p.f} · ${brl(FUNCOES[p.f])}/dia · ${diasTrab(p)} dias</div></div>
+        <div class="acum num">${brl(totalP(p))}<small>na semana</small></div></div>
+      <div class="marcar">
+        <button class="veio ${c==='v'?'sel':''}" onclick="marcar(${i},'v')">✓ Veio</button>
+        <button class="faltou ${c==='f'?'sel':''}" onclick="marcar(${i},'f')">✕ Faltou</button>
+      </div></div>`}).join('');
+  document.getElementById('lista-frentes').innerHTML=o.frentes.map(f=>{
+    const pct=Math.round(f.feito/f.total*100);
+    const g=f.un==='%'?`${f.feito}<small>%</small>`:`${f.feito}<small> de ${f.total} ${f.un}</small>`;
+    return `<div class="cartao frente"><div class="top"><div><div class="nome">${f.n}</div><div class="sub">${f.sub}</div></div><span class="pill ${f.st}">${f.stt}</span></div>
+      <div class="grande num">${g}</div><div class="trilho"><i style="width:${pct}%;${f.st==='critico'?'background:var(--critico)':f.st==='atencao'?'background:var(--atencao-forte)':''}"></i></div></div>`}).join('');
+}
+function marcar(i,v){const p=OBRAS[obraAtual].equipe[i];p.s=p.s.slice(0,4)+v+p.s.slice(5);render();toast(v==='v'?`${p.n.split(' ')[0]}: presença marcada`:`${p.n.split(' ')[0]}: falta registrada`)}
+
+function renderFechamento(o){
+  const tot=o.equipe.reduce((s,p)=>s+totalP(p),0), pago=o.equipe.filter(p=>p.pago).reduce((s,p)=>s+totalP(p),0);
+  const npago=o.equipe.filter(p=>p.pago).length;
+  document.getElementById('f-total').textContent=brl(tot);
+  document.getElementById('f-total-extra').textContent=`${o.equipe.length} diaristas · ${o.equipe.reduce((s,p)=>s+diasTrab(p),0)} diárias`;
+  document.getElementById('f-pago').textContent=brl(pago);
+  document.getElementById('f-pago-extra').textContent=`${npago} de ${o.equipe.length} pessoas`;
+  document.getElementById('f-falta').textContent=brl(tot-pago);
+  document.getElementById('f-falta-extra').textContent=tot-pago?'pagar hoje':'tudo pago ✓';
+  const ord=[...o.equipe].sort((a,b)=>a.pago-b.pago||a.n.localeCompare(b.n));
+  document.getElementById('lista-pag').innerHTML=ord.map(p=>{
+    const i=o.equipe.indexOf(p), pend=[...p.s].includes('?');
+    const st=p.pago?'<span class="pill ok">Pago</span>':pend?'<span class="pill atencao">Falta marcar hoje</span>':'<span class="pill critico">A pagar</span>';
+    return `<div class="cartao pag"><div class="top"><div><div class="nome">${p.n}</div><div class="sub">${p.f} · ${brl(FUNCOES[p.f])}/dia</div></div>${st}</div>
+      <div class="total num">${brl(totalP(p))}</div><div class="conta">${diasTrab(p)} dias × ${brl(FUNCOES[p.f])}</div>
+      <div class="dias">${DIAS.map((d,k)=>{const c=p.s[k];return `<span class="${c==='v'?'v':c==='f'?'f':''}">${d}</span>`}).join('')}</div>
+      <div class="acoes">${p.pago?`<button class="btn sec cheio" onclick="pagar(${i},false)">Desfazer pagamento</button>`:`<button class="btn prim cheio" onclick="pagar(${i},true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Marcar como pago</button>`}</div></div>`}).join('');
+}
+function pagar(i,v){const p=OBRAS[obraAtual].equipe[i];p.pago=v;render();toast(v?`${p.n.split(' ')[0]}: ${brl(totalP(p))} pago`:'Pagamento desfeito')}
+function copiarResumo(){toast('Resumo copiado para colar no WhatsApp')}
+
+function renderConcreto(o){
+  const tot=o.notas.reduce((s,n)=>s+n.vol,0);
+  document.getElementById('c-mes').innerHTML=`${m3(tot)}<small> m³</small>`;
+  document.getElementById('c-mes-extra').textContent=o.notas[0].conc;
+  document.getElementById('c-notas').textContent=o.notas.length;
+  document.getElementById('c-ultima').innerHTML=`${o.notas[0].d}<small>/12</small>`;
+  document.getElementById('c-ultima-extra').textContent=`${m3(o.notas[0].vol)} m³ · fck ${o.notas[0].fck} MPa`;
+  document.getElementById('lista-notas').innerHTML=o.notas.map(n=>`<div class="cartao nota">
+      <div class="dia"><b class="num">${n.d}</b><span>${n.m}</span></div>
+      <div class="vol num">${m3(n.vol)}<small>m³</small><span class="fck">fck ${n.fck} MPa</span></div>
+      <div class="meta">NF ${n.nf} · ${n.onde}</div></div>`).join('');
+  const c=o.cobranca, dif=c.cobrado-tot;
+  document.getElementById('conferencia').innerHTML=`
+    <div class="linha"><span>Cobrado pela ${c.conc}</span><b class="num">${m3(c.cobrado)} m³</b></div>
+    <div class="linha"><span>Registrado no app (${o.notas.length} notas)</span><b class="num">${m3(tot)} m³</b></div>
+    ${dif>0.05?`<div class="dif">⚠ Cobraram ${m3(dif)} m³ a mais do que as notas registradas</div>`:`<div class="dif" style="background:var(--ok-fundo);color:var(--ok)">✓ A cobrança bate com as notas</div>`}
+    <div class="acoes"><button class="btn sec cheio" onclick="toast('Na versão real, mostra nota por nota')">Ver nota por nota</button></div>`;
+}
+
+function render(){
+  const o=OBRAS[obraAtual];
+  const titulos={hoje:'Hoje',fechamento:'Fechamento da semana',concreto:'Concretagens',materiais:'Materiais'};
+  document.getElementById('titulo').textContent=titulos[telaAtual];
+  document.getElementById('saudacao').textContent=telaAtual==='hoje'?'Bom dia, engenheiro':o.nome+' · '+o.cidade;
+  document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('ativa',s.id==='tela-'+telaAtual));
+  montarNav();montarSeletor();
+  if(telaAtual==='hoje')renderHoje(o);
+  if(telaAtual==='fechamento')renderFechamento(o);
+  if(telaAtual==='concreto')renderConcreto(o);
+  if(telaAtual==='materiais')document.getElementById('vazio-texto').textContent=`Cadastre o cimento, a areia e o que mais estiver no canteiro da ${o.nome}. O app avisa quando algo estiver acabando.`;
+}
+
+/* ---------- leitura da nota (simulada) ---------- */
+function abrirLeitura(){
+  const f=document.getElementById('folha');
+  f.innerHTML=`<h3>Lendo a nota…</h3><div class="lendo"><div class="giro"></div>Procurando data, volume e fck na foto</div>`;
+  document.getElementById('modal').classList.add('aberto');
+  setTimeout(()=>{
+    const conc=OBRAS[obraAtual].notas[0].conc;
+    f.innerHTML=`<h3>Confira o que o app leu</h3>
+      <div class="campo"><label>Data da concretagem</label><div class="num">11/12/2026 <em>lido da foto</em></div></div>
+      <div class="campo"><label>Volume</label><div class="num">9,0 m³ <em>lido da foto</em></div></div>
+      <div class="campo"><label>Resistência (fck)</label><div class="num">30 MPa <em>lido da foto</em></div></div>
+      <div class="campo"><label>Nota fiscal · concreteira</label><div>NF 004561 · ${conc}</div></div>
+      <div class="campo"><label>Onde foi usado</label><div style="color:var(--texto-2);font-weight:600">Toque para escolher a frente</div></div>
+      <div class="acoes" style="margin-top:20px"><button class="btn sec" onclick="fecharLeitura()">Cancelar</button><button class="btn prim" style="flex:1" onclick="fecharLeitura();toast('Nota salva (na prévia, nada é gravado)')">Salvar nota</button></div>`;
+  },1400);
+}
+function fecharLeitura(){document.getElementById('modal').classList.remove('aberto')}
+
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+
+const h=location.hash.slice(1);if(MENU.some(m=>m.id===h))telaAtual=h;
+render();
+</script>
+</body>
+</html>

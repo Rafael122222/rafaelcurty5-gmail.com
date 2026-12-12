@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testes do Minha Obra</title>
+<meta name="claude:search" content="Página de testes de um app de gestão de obra: uma lista de cartões, cada um com passos numerados, o resultado esperado e três botões para marcar A testar, Funcionou ou Problema, mais um campo de observação. Funciona como um checklist de homologação ou roteiro de testes de aceitação, agrupado por tela.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EEF3F4,#071b1d);--card:light-dark(#fff,#0f2b2e);--ink:light-dark(#06282A,#e6f1f2);--ink2:light-dark(#3D5557,#a9c2c4);--linha:light-dark(#D3DEE0,#24474a);--pri:#0E7C86;--tint:light-dark(#DCEEEF,#123a3e);--ok:light-dark(#127A52,#5fd3a2);--okf:light-dark(#DDF3EA,#0f3a2a);--pb:light-dark(#B3261E,#ff8f87);--pbf:light-dark(#FBE1DE,#45181a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:#06282A;color:#fff;padding:22px 16px 20px}
+header div,main{max-width:760px;margin:0 auto}
+h1{font-size:clamp(28px,6vw,38px);line-height:1.05;margin:0 0 6px}
+#rodada{font-weight:800;color:#1EE6F0;margin:0}
+#nota{margin:8px 0 0;color:#cfe3e4}
+#antes{margin:12px 0 0;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 14px;color:#fff}
+#antes:empty{display:none}
+main{padding:0 16px 60px}
+#placar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+#placar span{flex:1 1 30%;background:var(--card);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;color:var(--ink2)}
+#placar b{display:block;font-size:26px;color:var(--ink)}
+h2{font-size:20px;margin:28px 0 10px}
+.item{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;border-left:6px solid var(--linha)}
+.item.funcionou{border-color:var(--ok)}.item.problema{border-color:var(--pb)}
+.item h3{margin:0;font-size:18px;line-height:1.3}
+.meta{font-size:14px;color:var(--ink2);margin-top:4px}
+ol{margin:12px 0 0;padding-left:24px}li{margin:4px 0}
+.esp{margin-top:12px;background:var(--tint);border-radius:10px;padding:10px 12px}
+.esp strong{display:block;font-size:13px;color:var(--pri)}
+.botoes{display:flex;gap:6px;margin-top:14px}
+.botoes button{flex:1;min-height:48px;border-radius:10px;border:2px solid var(--linha);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.botoes button:focus-visible,textarea:focus-visible{outline:3px solid #1EE6F0;outline-offset:2px}
+.botoes button[aria-pressed=true][data-s=a_testar]{background:var(--tint);border-color:var(--pri)}
+.botoes button[aria-pressed=true][data-s=funcionou]{background:var(--ok);border-color:var(--ok);color:#fff}
+.botoes button[aria-pressed=true][data-s=problema]{background:var(--pb);border-color:var(--pb);color:#fff}
+label{display:block;font-size:14px;font-weight:700;color:var(--ink2);margin-top:12px}
+textarea{width:100%;min-height:70px;margin-top:4px;border:2px solid var(--linha);border-radius:10px;padding:10px;font:inherit;font-size:16px;background:transparent;color:var(--ink)}
+.salvo{font-size:13px;color:var(--ink2);height:18px}
+#aviso{margin-top:22px;background:var(--card);border-radius:16px;padding:22px;text-align:center;font-weight:700}
+#aviso:empty{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Testes do Minha Obra</h1>
+  <p id="rodada">Carregando a rodada…</p>
+  <p id="nota"></p>
+  <p id="antes"></p>
+</div></header>
+<main>
+  <div id="placar"></div>
+  <div id="aviso">Carregando os itens…</div>
+  <div id="lista"></div>
+</main>
+<script>
+{
+  const ROTULOS = { a_testar: 'A testar', funcionou: 'Funcionou', problema: 'Problema' }
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  const negrito = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  const $ = (id) => document.getElementById(id)
+  let itens = []
+  let montados = ''
+
+  function placar() {
+    const n = (s) => itens.filter((i) => (i.status || 'a_testar') === s).length
+    $('placar').innerHTML = itens.length ? Object.keys(ROTULOS).map((s) => `<span><b>${n(s)}</b>${ROTULOS[s]}</span>`).join('') : ''
+  }
+
+  function cartao(i) {
+    return `<article class="item" id="it-${esc(i.id)}">
+      <h3>${negrito(i.titulo)}</h3>
+      <div class="meta">${[i.conta, i.grava].filter(Boolean).map(esc).join(' · ')}</div>
+      <ol>${(i.passos || []).map((p) => `<li>${negrito(p)}</li>`).join('')}</ol>
+      <div class="esp"><strong>O que você deve ver</strong>${negrito(i.esperado)}</div>
+      <div class="botoes" role="group" aria-label="Resultado">${Object.keys(ROTULOS).map((s) => `<button data-id="${esc(i.id)}" data-s="${s}" aria-pressed="false">${ROTULOS[s]}</button>`).join('')}</div>
+      <label for="obs-${esc(i.id)}">Observação</label>
+      <textarea id="obs-${esc(i.id)}" data-id="${esc(i.id)}" placeholder="O que você viu (principalmente se deu problema)"></textarea>
+      <div class="salvo" id="sv-${esc(i.id)}"></div>
+    </article>`
+  }
+
+  function atualizar(i) {
+    const el = $('it-' + i.id)
+    if (!el) return
+    const st = i.status || 'a_testar'
+    el.className = 'item ' + st
+    el.querySelectorAll('.botoes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === st)))
+    const ta = $('obs-' + i.id)
+    if (document.activeElement !== ta) ta.value = i.obs || ''
+  }
+
+  function render() {
+    placar()
+    const chave = itens.map((i) => i.id + ':' + i.modulo).join('|')
+    if (chave !== montados) {
+      montados = chave
+      const grupos = []
+      for (const i of itens) {
+        let g = grupos.find((x) => x.modulo === i.modulo)
+        if (!g) grupos.push(g = { modulo: i.modulo, itens: [] })
+        g.itens.push(i)
+      }
+      $('lista').innerHTML = grupos.map((g) => `<h2>${esc(g.modulo)}</h2>${g.itens.map(cartao).join('')}`).join('')
+    }
+    itens.forEach(atualizar)
+    $('aviso').textContent = itens.length ? '' : 'Nada a testar agora.'
+  }
+
+  async function iniciar() {
+    const db = await claude.use('db')
+    if (!db) {
+      $('rodada').textContent = 'Sem conexão com o servidor'
+      $('aviso').textContent = 'Abra esta página pelo link do claude.ai, já conectado na sua conta, para ver e marcar os testes.'
+      return
+    }
+    const espera = setTimeout(() => { $('aviso').textContent = 'Está demorando para carregar. Verifique a internet e abra a página de novo.' }, 10000)
+
+    db.doc('rodada/atual').onSnapshot((s) => {
+      const r = s.exists ? s.data() : null
+      $('rodada').textContent = r ? r.nome : 'Nenhuma rodada aberta'
+      $('nota').textContent = r ? r.nota || '' : ''
+      $('antes').innerHTML = r && r.antes ? '<b>Antes de começar:</b> ' + negrito(r.antes) : ''
+    })
+
+    db.collection('itens').onSnapshot((snap) => {
+      clearTimeout(espera)
+      itens = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
+      render()
+    }, () => {
+      clearTimeout(espera)
+      $('aviso').textContent = 'Não consegui carregar os testes. Abra a página de novo.'
+    })
+
+    const salvar = async (id, campos, msg) => {
+      const sv = $('sv-' + id)
+      try {
+        await db.doc('itens/' + id).update(campos)
+        if (sv) sv.textContent = msg
+      } catch {
+        if (sv) sv.textContent = 'Não salvou. Verifique a internet e tente de novo.'
+      }
+    }
+
+    $('lista').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-s]')
+      if (!b) return
+      const i = itens.find((x) => x.id === b.dataset.id)
+      if (!i || (i.status || 'a_testar') === b.dataset.s) return
+      i.status = b.dataset.s
+      atualizar(i); placar()
+      salvar(i.id, { status: b.dataset.s }, 'Marcado: ' + ROTULOS[b.dataset.s])
+    })
+
+    const timers = {}
+    $('lista').addEventListener('input', (e) => {
+      const ta = e.target.closest('textarea[data-id]')
+      if (!ta) return
+      const id = ta.dataset.id
+      $('sv-' + id).textContent = 'Salvando…'
+      clearTimeout(timers[id])
+      timers[id] = setTimeout(() => {
+        const i = itens.find((x) => x.id === id)
+        if (i && i.obs === ta.value) return
+        if (i) i.obs = ta.value
+        salvar(id, { obs: ta.value }, 'Observação salva')
+      }, 800)
+    })
+  }
+
+  iniciar()
+}
+</script>
+</body>
+</html>
